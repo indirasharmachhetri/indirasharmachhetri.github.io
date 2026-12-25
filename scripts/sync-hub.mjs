@@ -34,6 +34,70 @@ if (!hub || hub.ok === false) {
   throw new Error("Hub response indicates failure or empty payload");
 }
 
+const SLUG_TO_EN = {
+  aries: "Aries",
+  taurus: "Taurus",
+  gemini: "Gemini",
+  cancer: "Cancer",
+  leo: "Leo",
+  virgo: "Virgo",
+  libra: "Libra",
+  scorpio: "Scorpio",
+  sagittarius: "Sagittarius",
+  capricorn: "Capricorn",
+  aquarius: "Aquarius",
+  pisces: "Pisces",
+  mesh: "Mesh",
+  brish: "Brish",
+  mithun: "Mithun",
+  karkat: "Karkat",
+  singha: "Singha",
+  kanya: "Kanya",
+  tula: "Tula",
+  brischik: "Brischik",
+  dhanu: "Dhanu",
+  makar: "Makar",
+  kumbha: "Kumbha",
+  meen: "Meen",
+};
+
+const NE_TO_EN = {
+  "मेष": "Aries",
+  "वृष": "Taurus",
+  "मिथुन": "Gemini",
+  "कर्कट": "Cancer",
+  "सिंह": "Leo",
+  "कन्या": "Virgo",
+  "तुला": "Libra",
+  "वृश्चिक": "Scorpio",
+  "धनु": "Sagittarius",
+  "मकर": "Capricorn",
+  "कुम्भ": "Aquarius",
+  "मीन": "Pisces",
+};
+
+function toBilingualObj(val, item) {
+  const slug = String(item?.slug || "").toLowerCase();
+  const fallbackEn = SLUG_TO_EN[slug] || "";
+
+  if (val && typeof val === "object") {
+    const ne = String(val.ne || val.en || "").trim();
+    const en = String(val.en || fallbackEn || val.ne || "").trim();
+    return { ne, en };
+  }
+
+  const raw = String(val || "").trim();
+  const enFromMap = NE_TO_EN[raw] || fallbackEn || raw;
+  return { ne: raw, en: enFromMap };
+}
+
+function toBilingualField(val) {
+  if (!val || typeof val !== "object") return val;
+  const ne = String(val.ne || val.en || "").trim();
+  const en = String(val.en || val.ne || "").trim();
+  return { ne, en };
+}
+
 function trimWeather(weather, hoursLimit = 48) {
   if (!weather || typeof weather !== "object") return null;
   const hourly = weather.hourly && typeof weather.hourly === "object" ? weather.hourly : null;
@@ -77,51 +141,43 @@ function trimDisasters(list, limit = 12) {
   return ranked.slice(0, limit);
 }
 
-function trimRashifal(rashifal, preferLang = "ne") {
+function trimRashifal(rashifal) {
   if (!rashifal || typeof rashifal !== "object") return null;
-  const daily = Array.isArray(rashifal.daily)
-    ? rashifal.daily.map((item) => {
-        if (!item || typeof item !== "object") return item;
-        const name =
-          typeof item.name === "object"
-            ? item.name?.[preferLang] || item.name?.ne || item.name?.en || ""
-            : item.name;
-        const nakshatra =
-          item.nakshatra && typeof item.nakshatra === "object"
-            ? item.nakshatra?.[preferLang] || item.nakshatra?.ne || item.nakshatra?.en || ""
-            : item.nakshatra;
-        const moon =
-          item.moon && typeof item.moon === "object"
-            ? {
-                sign: item.moon.sign,
-                house: item.moon.house,
-                favourable: item.moon.favourable,
-                heading:
-                  typeof item.moon.heading === "object"
-                    ? item.moon.heading?.[preferLang] || item.moon.heading?.ne || item.moon.heading?.en || ""
-                    : item.moon.heading,
-                text:
-                  typeof item.moon.text === "object"
-                    ? item.moon.text?.[preferLang] || item.moon.text?.ne || item.moon.text?.en || ""
-                    : item.moon.text,
-              }
-            : item.moon;
-        return {
-          slug: item.slug,
-          western: item.western,
-          rating: item.rating,
-          url: item.url,
-          name,
-          nakshatra,
-          moon,
-        };
-      })
-    : [];
+
+  const mapItems = (arr) =>
+    (Array.isArray(arr) ? arr : []).map((item) => {
+      if (!item || typeof item !== "object") return item;
+      const nameObj = toBilingualObj(item.name, item);
+      const nakshatraObj = toBilingualField(item.nakshatra);
+
+      const moonObj =
+        item.moon && typeof item.moon === "object"
+          ? {
+              sign: item.moon.sign,
+              house: item.moon.house,
+              favourable: item.moon.favourable,
+              heading: toBilingualField(item.moon.heading),
+              text: toBilingualField(item.moon.text),
+            }
+          : item.moon;
+
+      return {
+        slug: item.slug,
+        western: item.western,
+        rating: item.rating,
+        url: item.url,
+        ...(item.period ? { period: item.period } : {}),
+        ...(item.text ? { text: item.text } : {}),
+        name: nameObj,
+        nakshatra: nakshatraObj,
+        moon: moonObj,
+      };
+    });
 
   return {
-    daily,
-    weekly: Array.isArray(rashifal.weekly) ? rashifal.weekly : [],
-    monthly: Array.isArray(rashifal.monthly) ? rashifal.monthly : [],
+    daily: mapItems(rashifal.daily),
+    weekly: mapItems(rashifal.weekly),
+    monthly: mapItems(rashifal.monthly),
   };
 }
 
@@ -132,10 +188,7 @@ const earthquakesNepal = (Array.isArray(hub.nepal_earthquakes) ? hub.nepal_earth
 const jobsList = (Array.isArray(hub.jobs) ? hub.jobs : []).slice(0, 25);
 const agriList = (Array.isArray(hub.agri) ? hub.agri : []).slice(0, 30);
 const disastersList = trimDisasters(hub.disasters, 12);
-const rashifalTrimmed =
-  process.env.TRIM_RASHIFAL_LANG === "0"
-    ? hub.rashifal || null
-    : trimRashifal(hub.rashifal, "ne");
+const rashifalTrimmed = trimRashifal(hub.rashifal);
 
 const citizenHubPayload = {
   ok: true,
