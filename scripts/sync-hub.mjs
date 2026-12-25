@@ -51,3 +51,7 @@ const updates = {
 
 await db.ref().update(updates);
 console.log("Synced Citizen Hub at", now);
+try {
+  await admin.app().delete();
+} catch (_) {}
+process.exit(0);
