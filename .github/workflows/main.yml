@@ -5,13 +5,17 @@ on:
     - cron: "0 * * * *"
   workflow_dispatch:
 
+concurrency:
+  group: sync-citizen-hub-rtdb
+  cancel-in-progress: false
+
 permissions:
   contents: read
 
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 3
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -20,9 +24,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
+          cache: "npm"
 
       - name: Install Firebase Admin
         run: npm install --no-audit --no-fund firebase-admin
+
       - name: Run hub sync script
         env:
           FIREBASE_DB_URL: ${{ vars.FIREBASE_DB_URL }}
