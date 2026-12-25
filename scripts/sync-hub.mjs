@@ -10,7 +10,12 @@ if (!dbUrl || !hubUrl || !serviceAccountRaw) {
   );
 }
 
-const serviceAccount = JSON.parse(serviceAccountRaw);
+let serviceAccount;
+try {
+  serviceAccount = JSON.parse(serviceAccountRaw);
+} catch (err) {
+  throw new Error(`Invalid FIREBASE_SERVICE_ACCOUNT_JSON: ${err.message}`);
+}
 
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -92,37 +97,50 @@ function toBilingualObj(val, item) {
 }
 
 function toBilingualField(val) {
-  if (!val || typeof val !== "object") return val;
+  if (val === undefined) return null;
+  if (val === null || typeof val !== "object") return val;
   const ne = String(val.ne || val.en || "").trim();
   const en = String(val.en || val.ne || "").trim();
   return { ne, en };
 }
 
+function stripUndefined(value) {
+  if (value === undefined) return null;
+  if (value === null || typeof value !== "object") return value;
+  if (Array.isArray(value)) return value.map((item) => stripUndefined(item));
+  const out = {};
+  for (const [k, v] of Object.entries(value)) {
+    out[k] = v === undefined ? null : stripUndefined(v);
+  }
+  return out;
+}
+
 function trimWeather(weather, hoursLimit = 48) {
   if (!weather || typeof weather !== "object") return null;
-  const hourly = weather.hourly && typeof weather.hourly === "object" ? weather.hourly : null;
+  const hourly =
+    weather.hourly && typeof weather.hourly === "object" ? weather.hourly : null;
   const trimmedHourly = hourly
     ? Object.fromEntries(
         Object.entries(hourly).map(([k, v]) => [
           k,
-          Array.isArray(v) ? v.slice(0, hoursLimit) : v,
+          Array.isArray(v) ? v.slice(0, hoursLimit) : v ?? null,
         ])
       )
     : null;
 
   return {
-    latitude: weather.latitude,
-    longitude: weather.longitude,
-    timezone: weather.timezone,
-    timezone_abbreviation: weather.timezone_abbreviation,
-    elevation: weather.elevation,
+    latitude: weather.latitude ?? null,
+    longitude: weather.longitude ?? null,
+    timezone: weather.timezone ?? null,
+    timezone_abbreviation: weather.timezone_abbreviation ?? null,
+    elevation: weather.elevation ?? null,
     location_name: weather.location_name || "Pokhara / Nepal",
-    current_weather_units: weather.current_weather_units || null,
-    current_weather: weather.current_weather || null,
-    hourly_units: weather.hourly_units || null,
+    current_weather_units: weather.current_weather_units ?? null,
+    current_weather: weather.current_weather ?? null,
+    hourly_units: weather.hourly_units ?? null,
     hourly: trimmedHourly,
-    daily_units: weather.daily_units || null,
-    daily: weather.daily || null,
+    daily_units: weather.daily_units ?? null,
+    daily: weather.daily ?? null,
   };
 }
 
@@ -146,33 +164,33 @@ function trimRashifal(rashifal) {
 
   const mapItems = (arr) =>
     (Array.isArray(arr) ? arr : []).map((item) => {
-      if (!item || typeof item !== "object") return item;
+      if (!item || typeof item !== "object") return null;
       const nameObj = toBilingualObj(item.name, item);
       const nakshatraObj = toBilingualField(item.nakshatra);
 
       const moonObj =
         item.moon && typeof item.moon === "object"
           ? {
-              sign: item.moon.sign,
-              house: item.moon.house,
-              favourable: item.moon.favourable,
+              sign: item.moon.sign ?? null,
+              house: item.moon.house ?? null,
+              favourable: item.moon.favourable ?? null,
               heading: toBilingualField(item.moon.heading),
               text: toBilingualField(item.moon.text),
             }
-          : item.moon;
+          : item.moon ?? null;
 
       return {
-        slug: item.slug,
-        western: item.western,
-        rating: item.rating,
-        url: item.url,
-        ...(item.period ? { period: item.period } : {}),
-        ...(item.text ? { text: item.text } : {}),
+        slug: item.slug ?? null,
+        western: item.western ?? null,
+        rating: item.rating ?? null,
+        url: item.url ?? null,
+        period: item.period ?? null,
+        text: item.text ?? null,
         name: nameObj,
         nakshatra: nakshatraObj,
         moon: moonObj,
       };
-    });
+    }).filter(Boolean);
 
   return {
     daily: mapItems(rashifal.daily),
@@ -190,7 +208,7 @@ const agriList = (Array.isArray(hub.agri) ? hub.agri : []).slice(0, 30);
 const disastersList = trimDisasters(hub.disasters, 12);
 const rashifalTrimmed = trimRashifal(hub.rashifal);
 
-const citizenHubPayload = {
+const citizenHubPayload = stripUndefined({
   ok: true,
   version: hub.version || "v4.5",
   request_id: hub.request_id || null,
@@ -211,9 +229,9 @@ const citizenHubPayload = {
   gold_silver: hub.gold_silver || null,
   rashifal: rashifalTrimmed,
   sources: hub.sources || {},
-};
+});
 
-const updates = {
+const updates = stripUndefined({
   citizen_hub: citizenHubPayload,
   "global_metadata/_meta": {
     updatedAt: now,
@@ -243,11 +261,14 @@ const updates = {
     updatedAt: now,
     source: "github-actions",
   },
-};
+});
 
 try {
   await db.ref().update(updates);
   console.log("Synced trimmed Citizen Hub at", now);
+} catch (err) {
+  console.error("RTDB update failed:", err);
+  throw err;
 } finally {
   try {
     await admin.app().delete();
