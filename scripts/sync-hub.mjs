@@ -26,7 +26,30 @@ if (!res.ok) {
 const hub = await res.json();
 const now = new Date().toISOString();
 
+const citizenHubPayload = {
+  updatedAt: now,
+  source: "github-actions",
+  version: hub.version || "v4.5",
+  config: hub.config || {},
+  weather: hub.weather || null,
+  astronomy: hub.astronomy || null,
+  gold_silver: hub.gold_silver || null,
+  rivers: hub.rivers || null,
+  disasters: hub.disasters || null,
+  earthquakes: {
+    all: hub.earthquakes || [],
+    nepal: hub.nepal_earthquakes || [],
+  },
+  jobs: hub.jobs || [],
+  market_prices: hub.agri || [],
+  agri: hub.agri || [],
+  sports: hub.sports || null,
+  rashifal: hub.rashifal || null,
+  sources: hub.sources || {},
+};
+
 const updates = {
+  "citizen_hub": citizenHubPayload,
   "global_metadata/_meta": {
     updatedAt: now,
     source: "github-actions",
