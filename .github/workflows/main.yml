@@ -11,7 +11,7 @@ permissions:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -22,8 +22,7 @@ jobs:
           node-version: "20"
 
       - name: Install Firebase Admin
-        run: npm install firebase-admin
-
+        run: npm install --no-audit --no-fund firebase-admin
       - name: Run hub sync script
         env:
           FIREBASE_DB_URL: ${{ vars.FIREBASE_DB_URL }}
