@@ -17,61 +17,49 @@
     <h1>Privacy Policy for NoteNest (Official)</h1>
     <p class="meta"><strong>Package:</strong> com.notenest.official.app &nbsp;|&nbsp; <strong>Last Updated:</strong> December 25, 2026</p>
 
-    <p>Min Bahadur Chhetri ("we", "our", or "us") operates the <strong>NoteNest: Notes, PDF &amp; AI</strong> mobile application. This Privacy Policy explains what data is collected, used, shared, or processed on-device when you use our app.</p>
+    <p>Min Bahadur Chhetri ("we", "our", or "us") operates the <strong>NoteNest (Official)</strong> mobile application as a professional Office and Multimedia Suite. We are committed to protecting your privacy while providing powerful productivity tools.</p>
 
-    <h2>1. Permissions &amp; Core Functionality</h2>
+    <h2>1. Core Functionality &amp; Permissions</h2>
     <div class="box">
-        <strong>Location Data (Approximate &amp; Precise Location):</strong>
+        <strong>Approximate &amp; Precise Location:</strong>
         <ul>
-            <li><strong>Weather &amp; River/Disaster Alerts:</strong> <code>StickyNotificationService</code> and <code>CitizenHubFragment</code> use location updates (via <code>LocationUtils</code>) to fetch local weather (Open-Meteo / OpenWeatherMap), nearby river water levels, and proximity-based disaster alerts.</li>
-            <li><strong>Local News &amp; Emergency Hub:</strong> Approximate location helps show city-relevant news and regional emergency context.</li>
-            <li><strong>Background / Foreground Service:</strong> When enabled by the user, location may be used while the sticky status notification service runs to refresh weather and local alerts. You can disable permissions or alert toggles in device/app settings.</li>
+            <li><strong>Weather, Alerts &amp; Local News:</strong> When permitted by you, NoteNest uses approximate or precise location (for example, via <code>LocationUtils</code>, <code>StickyNotificationService</code>, and <code>CitizenHubFragment</code>) to fetch local weather, river/disaster alerts, regional news, and emergency hub context.</li>
+            <li><strong>User Control:</strong> Location access is optional and can be disabled anytime in Android or app settings.</li>
+            <li><strong>Advertising &amp; Mediation:</strong> Third-party ad SDKs/mediation networks may also process approximate location or device/network signals under their own policies.</li>
         </ul>
     </div>
 
-    <div class="box">
-        <strong>Photo/Video EXIF Metadata &amp; Media Location:</strong>
-        <ul>
-            <li>When you inspect a photo or video in <code>MetadataActivity</code> / <code>MetadataDetailActivity</code>, the app reads file metadata (including embedded EXIF GPS coordinates if present) locally to show location, map links, and weather context.</li>
-            <li>You can also export a privacy-cleaned photo with EXIF metadata stripped.</li>
-        </ul>
-    </div>
-
-    <div class="box">
-        <strong>Files, Camera &amp; Gallery Access:</strong>
-        <ul>
-            <li><strong>All Files Access (<code>MANAGE_EXTERNAL_STORAGE</code>):</strong> Used for office documents (DOCX, XLSX, PPTX), PDF tools, and the 5KB Doc optimizer.</li>
-            <li><strong>Camera &amp; Gallery:</strong> Accessed only when you explicitly select or capture media (for example, OCR, Minzi AI analysis, or metadata inspection).</li>
-        </ul>
-    </div>
-
-    <h2>2. Data Collection, Storage &amp; AI Processing</h2>
     <ul>
-        <li><strong>Local Storage:</strong> Notes, drafts, caches, and preferences are primarily stored locally on your device.</li>
-        <li><strong>Account, Sync &amp; Rewards:</strong> Where Firebase Authentication, Realtime Database, or reward/messaging features are active, identifiers (such as Firebase UID, device ID, message read states, and backup/sync payloads) may be transmitted to Firebase.</li>
-        <li><strong>AI Processing (Minzi AI &amp; Metadata Analysis):</strong> Selected images/frames or prompts may be sent to Google Gemini APIs, a Cloudflare Worker proxy (with an anonymized token), or processed on-device via ML Kit.</li>
-        <li><strong>Diagnostics &amp; Push Notifications:</strong> Crash/error logs, app state, and notification tokens may be processed to maintain stability and deliver alerts.</li>
+        <li><strong>All Files Access (<code>MANAGE_EXTERNAL_STORAGE</code>):</strong> Used to open, edit, and save DOCX, XLSX, PPTX files, manage/process PDFs (Merge, Split, Compress), run the "5KB Doc" optimizer, and extract text (OCR) from selected files.</li>
+        <li><strong>Camera &amp; Gallery Access (Minzi AI &amp; Media):</strong> Accessed only when you explicitly capture or choose media (for OCR, homework/formula analysis, QR sharing, EXIF metadata inspection, or visual Q&amp;A). Selected media is checked against size limits (up to 10 MB) and compressed/resized on-device before AI processing; no background access occurs.</li>
     </ul>
 
-    <h2>3. Third-Party Services &amp; Advertising</h2>
-    <p>NoteNest integrates third-party SDKs and services that may collect device identifiers, IP addresses, coarse/approximate location, ad interactions, or diagnostic data under their own privacy policies:</p>
+    <h2>2. Information Collection &amp; Storage</h2>
     <ul>
-        <li>Google Play Services &amp; Play In-App Updates</li>
-        <li>Google Firebase (Auth, Realtime Database, etc.)</li>
-        <li>Google AdMob, Unity Ads, and configured ad mediation networks</li>
-        <li>Open-Meteo, OpenWeatherMap, Nominatim (reverse geocoding), and news/sports feeds</li>
+        <li><strong>Local Storage:</strong> By default, notes, documents, news cache, and media stay on your device unless you explicitly back them up or submit a prompt to Minzi AI.</li>
+        <li><strong>Account &amp; Cloud Backup:</strong> Where authentication, sync, or rewards are active, account/device identifiers and encrypted data are handled via Google Firebase (with backup recovery keys SHA-256 hashed).</li>
+        <li><strong>Log Data:</strong> Diagnostic tools may collect technical error details such as device model, OS version, app state, and timestamps.</li>
     </ul>
 
-    <h2>4. Data Retention, Security &amp; Deletion</h2>
+    <h2>3. AI Safety &amp; Privacy (Minzi AI)</h2>
     <ul>
-        <li><strong>Security:</strong> Sensitive local data supports encryption and biometric/device lock options; network traffic uses encryption in transit.</li>
-        <li><strong>Data Deletion:</strong> You can clear local app data/cache from Android Settings. To request deletion of server-side account, sync, or reward records associated with your app usage, contact us at <a href="mailto:minbahadurchhetri746@gmail.com">minbahadurchhetri746@gmail.com</a>.</li>
+        <li><strong>Hybrid API Logic:</strong> Custom Gemini API keys connect directly to Google servers; otherwise a Cloudflare Worker proxy is used.</li>
+        <li><strong>Data Tokenization &amp; Filtering:</strong> An anonymized device token (derived from Firebase UID) is used for rate limits without sending your name or email, alongside local English/Nepali safety filtering.</li>
     </ul>
 
-    <h2>5. Children's Privacy</h2>
-    <p>NoteNest is not directed to children under 13, and we do not knowingly collect personal information from children under 13.</p>
+    <h2>4. Security</h2>
+    <p>We use biometric authentication, AES-based encryption for sensitive notes, and encryption in transit. No storage or transmission method is 100% guaranteed.</p>
 
-    <h2>6. Changes &amp; Contact</h2>
-    <p>We may update this policy as app features or SDKs change. For privacy inquiries, contact <strong>Min Bahadur Chhetri (@MBChhetri)</strong> at <a href="mailto:minbahadurchhetri746@gmail.com">minbahadurchhetri746@gmail.com</a>.</p>
+    <h2>5. Third-Party Services</h2>
+    <p>Google Play Services, Google Firebase, Google AdMob, Unity Ads, configured ad mediation networks, weather/geocoding APIs, and news/sports feeds may process device identifiers, IP/location signals, or diagnostics under their respective privacy policies.</p>
+
+    <h2>6. Children's Privacy</h2>
+    <p>NoteNest is not directed to children under 13, and we do not knowingly collect personal data from children under 13.</p>
+
+    <h2>7. Changes to This Privacy Policy</h2>
+    <p>We may update this Privacy Policy from time to time and post the updated version on this page.</p>
+
+    <h2>8. Contact Us</h2>
+    <p>For privacy inquiries or data deletion requests, contact <strong>Min Bahadur Chhetri (@MBChhetri)</strong> at <a href="mailto:minbahadurchhetri746@gmail.com">minbahadurchhetri746@gmail.com</a>.</p>
 </body>
 </html>
